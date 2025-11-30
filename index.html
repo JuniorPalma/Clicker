@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clicker Neon (Prestígio)</title>
+    
+    <style>
+        /* NÚMERO FLUTUANTE */
+        .floating-number {
+            position: absolute;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            pointer-events: none; /* Pra não atrapalhar o clique */
+            animation: floatUp 1s ease-out forwards; /* Animação de subir */
+            z-index: 1000;
+            text-shadow: 0 0 5px #00f3ff; /* Brilho azul */
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+        }
+        /* --- ESTILO GERAL --- */
+        body {
+            background-color: #050505;
+            color: white;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        h1 { 
+            font-size: 80px; 
+            margin-bottom: 20px; 
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            z-index: 2;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 50px;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 2;
+        }
+
+        .azul { color: #00f3ff; text-shadow: 0 0 10px #00f3ff; }
+        .roxo { color: #bc13fe; text-shadow: 0 0 10px #bc13fe; }
+        .amarelo { color: #ffcc00; text-shadow: 0 0 10px #ffcc00; }
+        .vermelho { color: #ff0055; text-shadow: 0 0 10px #ff0055; }
+
+        /* --- BOTÃO DE VOLUME --- */
+        .volume-box {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(13, 17, 39, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid #5978F3;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-family: sans-serif;
+            box-shadow: 0 0 10px rgba(89, 120, 243, 0.3);
+        }
+
+        input[type=range] {
+            accent-color: #00f3ff;
+            cursor: pointer;
+            width: 100px;
+        }
+
+        /* --- MENSAGEM DE CONQUISTA --- */
+        #conquista-box {
+            position: fixed;
+            top: -150px;
+            background: linear-gradient(45deg, #ffcc00, #ffaa00);
+            color: #000;
+            padding: 15px 30px;
+            border-radius: 15px;
+            border: 2px solid white;
+            box-shadow: 0 0 30px #ffcc00;
+            transition: top 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 200;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        #conquista-titulo {
+            font-weight: 900;
+            font-size: 22px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        #conquista-desc {
+            font-size: 14px;
+            font-family: sans-serif;
+            font-weight: bold;
+            opacity: 0.9;
+            display: block;
+        }
+
+        /* --- ESTILO DOS BOTÕES --- */
+        .btn {
+            position: relative;
+            background: transparent;
+            color: white;
+            font-family: inherit;
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: 4px solid white;
+            padding: 20px 60px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 15px 0;
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px currentColor;
+            background-color: rgba(255,255,255, 0.1);
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn-principal { border-color: #00f3ff; color: #00f3ff; }
+        .btn-upgrade { border-color: #ffaa00; color: #ffaa00; font-size: 18px; padding: 15px 40px; }
+        .btn-auto { border-color: #bc13fe; color: #bc13fe; font-size: 18px; padding: 15px 40px; }
+
+        .btn-prestigio { 
+            border-color: #ff0055; 
+            color: #ff0055; 
+            font-size: 18px; 
+            padding: 15px 40px; 
+            margin-top: 30px;
+        }
+
+        .btn-reset {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            border: 1px solid #ff0000;
+            background: transparent;
+            color: #ff0000;
+            font-size: 12px;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+        .btn-reset:hover { opacity: 1; box-shadow: 0 0 20px #ff0000; text-shadow: 0 0 10px #ff0000; background: rgba(255,0,0,0.1); }
+
+    </style>
+</head>
+<body>
+
+    <div id="conquista-box">
+        <span id="conquista-titulo">🏆 TÍTULO</span>
+        <span id="conquista-desc">Explicação aqui</span>
+    </div>
+
+    <div class="volume-box">
+        <label>🎵 Volume:</label>
+        <input id="sliderVolume" type="range" min="0" max="1" step="0.01" value="0.3" oninput="mudarVolume(this.value)">
+    </div>
+
+    <h1><span id="placar">0</span></h1>
+    
+    <div class="stats">
+        <div>Força: <span id="forcaAtual" class="azul">1</span></div>
+        <div>Robôs: <span id="autoAtual" class="roxo">0</span>/s</div>
+        <div>Dedos: <span id="clicksTotal" class="amarelo">0</span></div>
+        <div id="divMultiplicador" style="display:none;">Bônus: <span id="multiplicadorAtual" class="vermelho">1x</span></div>
+    </div>
+    
+    <button class="btn btn-principal" onclick="clicar(event)">CLICA AQUI</button>
+    <br>
+    <button class="btn btn-upgrade" onclick="comprar()">Melhorar Clique (<span id="textopreco">10</span>)</button>
+    <button class="btn btn-auto" onclick="comprarAuto()">Comprar Robô (<span id="precoAuto">50</span>)</button>
+
+    <button class="btn btn-prestigio" onclick="fazerPrestigio()">RENASCER (Custa 100k)</button>
+
+    <button class="btn-reset" onclick="resetarJogo()">RESETAR TUDO</button>
+
+    <script>
+        // --- CÉREBRO (Variáveis sempre no início do script) ---
+        let pontos = 0;
+        let forca = 1;
+        let preco = 10;
+        let autoClick = 0;
+        let precoAuto = 50;
+        let totalClicks = 0;
+        let multiplicador = 1; 
+
+        // --- SISTEMA DE SOM ---
+        let volumeGeral = 0.3; 
+        let barulho = new Audio('moeda.mp3'); 
+        let musicaFundo = new Audio('musica.mp3');
+        let somConquista = new Audio('conquista.mp3'); 
+        
+        musicaFundo.loop = true;
+        musicaFundo.volume = volumeGeral; 
+        
+        let musicaIniciada = false;
+
+        function mudarVolume(novoValor) {
+            volumeGeral = novoValor; 
+            musicaFundo.volume = volumeGeral; 
+        }
+
+        // --- GERENTE DE INTERFACE ---
+        function atualizarInterface() {
+            document.getElementById("placar").innerText = pontos;
+            document.getElementById("forcaAtual").innerText = forca;
+            document.getElementById("autoAtual").innerText = autoClick;
+            document.getElementById("textopreco").innerText = preco;
+            document.getElementById("precoAuto").innerText = precoAuto;
+            document.getElementById("clicksTotal").innerText = totalClicks;
+            
+            if (multiplicador > 1) {
+                document.getElementById("divMultiplicador").style.display = "block";
+                document.getElementById("multiplicadorAtual").innerText = multiplicador + "x";
+            }
+
+            document.title = pontos + " Pontos - Clicker";
+            verificarConquistas();
+        }
+
+        // --- SISTEMA DE CONQUISTAS ---
+        let conquistasGanhas = [];
+
+        function verificarConquistas() {
+            // PONTOS
+            if (pontos >= 100 && !conquistasGanhas.includes("100pts")) { 
+                mostrarConquista("Primeiros Passos", "Você acumulou seus primeiros 100 Pontos."); 
+                conquistasGanhas.push("100pts"); 
+            }
+            if (pontos >= 1000 && !conquistasGanhas.includes("1kpts")) { 
+                mostrarConquista("Pequena Fortuna", "Sua conta chegou a 1.000 Pontos."); 
+                conquistasGanhas.push("1kpts"); 
+            }
+            if (pontos >= 10000 && !conquistasGanhas.includes("10kpts")) { 
+                mostrarConquista("Hacker Profissional", "Você invadiu o sistema e fez 10.000 Pontos."); 
+                conquistasGanhas.push("10kpts"); 
+            }
+            if (pontos >= 1000000 && !conquistasGanhas.includes("1kkpts")) { 
+                mostrarConquista("Magnata do Neon", "Incrível! Você atingiu a marca de 1 Milhão de pontos."); 
+                conquistasGanhas.push("1kkpts"); 
+            }
+
+            // ROBÔS
+            if (autoClick >= 1 && !conquistasGanhas.includes("1robos")) { 
+                mostrarConquista("Automação Iniciada", "Você comprou seu primeiro robô ajudante."); 
+                conquistasGanhas.push("1robos"); 
+            }
+            if (autoClick >= 5 && !conquistasGanhas.includes("5robos")) { 
+                mostrarConquista("Pequena Equipe", "Agora você tem 5 robôs trabalhando."); 
+                conquistasGanhas.push("5robos"); 
+            }
+            if (autoClick >= 20 && !conquistasGanhas.includes("20robos")) { 
+                mostrarConquista("Fábrica de Cliques", "Sua produção conta com 20 robôs."); 
+                conquistasGanhas.push("20robos"); 
+            }
+            
+            // FORÇA
+            if (forca >= 10 && !conquistasGanhas.includes("forca10")) { 
+                mostrarConquista("Dedos Treinados", "Seu clique agora tem força 10."); 
+                conquistasGanhas.push("forca10"); 
+            }
+            if (forca >= 50 && !conquistasGanhas.includes("Hulk")) { 
+                mostrarConquista("Força Bruta", "Seu poder de clique atingiu o nível 50."); 
+                conquistasGanhas.push("Hulk"); 
+            }
+
+            // CLIQUES TOTAIS
+            if (totalClicks >= 100 && !conquistasGanhas.includes("click100")) { 
+                mostrarConquista("Aquecimento", "Você clicou manualmente 100 vezes."); 
+                conquistasGanhas.push("click100"); 
+            }
+            if (totalClicks >= 1000 && !conquistasGanhas.includes("click1k")) { 
+                mostrarConquista("Dedo de Aço", "Já foram 1.000 cliques manuais."); 
+                conquistasGanhas.push("click1k"); 
+            }
+            if (totalClicks >= 5000 && !conquistasGanhas.includes("click5k")) { 
+                mostrarConquista("Velocidade da Luz", "Impressionante! 5.000 cliques manuais registrados."); 
+                conquistasGanhas.push("click5k"); 
+            }
+            
+            // PRESTÍGIO
+            if (multiplicador >= 2 && !conquistasGanhas.includes("renascer")) { 
+                mostrarConquista("O Renascimento", "Você resetou o universo e voltou mais forte!"); 
+                conquistasGanhas.push("renascer"); 
+            }
+        }
+
+        function mostrarConquista(titulo, descricao) {
+            let box = document.getElementById("conquista-box");
+            document.getElementById("conquista-titulo").innerText = "🏆 " + titulo;
+            document.getElementById("conquista-desc").innerText = descricao;
+            box.style.top = "30px"; 
+            
+            somConquista.volume = volumeGeral; 
+            somConquista.currentTime = 0;
+            somConquista.play().catch(e => {});
+
+            setTimeout(function() { box.style.top = "-150px"; }, 4000);
+        }
+
+        // --- SISTEMA DE PRESTÍGIO ---
+        function fazerPrestigio() {
+            if (pontos >= 100000) {
+                if (confirm("ATENÇÃO: Vais perder pontos, robôs e força! Mas ganhas +1x Bônus Permanente. Aceitas?")) {
+                    multiplicador = multiplicador + 1;
+                    pontos = 0; forca = 1; preco = 10; autoClick = 0; precoAuto = 50;
+                    salvarJogo(); atualizarInterface();
+                    alert("Renasceu! Agora ganhas " + multiplicador + "x pontos!");
+                }
+            } else { alert("Precisas de 100.000 Pontos para Renascer!"); }
+        }
+
+        // --- SAVE SYSTEM ---
+        function salvarJogo() {
+            localStorage.setItem('meuJogo_pontos', pontos);
+            localStorage.setItem('meuJogo_forca', forca);
+            localStorage.setItem('meuJogo_preco', preco);
+            localStorage.setItem('meuJogo_autoClick', autoClick);
+            localStorage.setItem('meuJogo_precoAuto', precoAuto);
+            localStorage.setItem('meuJogo_volume', volumeGeral);
+            localStorage.setItem('meuJogo_conquistas', JSON.stringify(conquistasGanhas));
+            localStorage.setItem('meuJogo_totalClicks', totalClicks);
+            localStorage.setItem('meuJogo_multiplicador', multiplicador);
+        }
+        setInterval(salvarJogo, 5000);
+
+        function carregarJogo() {
+            if (localStorage.getItem('meuJogo_pontos')) {
+                pontos = parseInt(localStorage.getItem('meuJogo_pontos'));
+                forca = parseInt(localStorage.getItem('meuJogo_forca'));
+                preco = parseInt(localStorage.getItem('meuJogo_preco'));
+                autoClick = parseInt(localStorage.getItem('meuJogo_autoClick'));
+                precoAuto = parseInt(localStorage.getItem('meuJogo_precoAuto'));
+                if (localStorage.getItem('meuJogo_totalClicks')) totalClicks = parseInt(localStorage.getItem('meuJogo_totalClicks'));
+                if (localStorage.getItem('meuJogo_multiplicador')) multiplicador = parseInt(localStorage.getItem('meuJogo_multiplicador'));
+                
+                if (localStorage.getItem('meuJogo_volume')) {
+                    volumeGeral = parseFloat(localStorage.getItem('meuJogo_volume'));
+                    musicaFundo.volume = volumeGeral;
+                    document.getElementById("sliderVolume").value = volumeGeral;
+                }
+                if (localStorage.getItem('meuJogo_conquistas')) conquistasGanhas = JSON.parse(localStorage.getItem('meuJogo_conquistas'));
+                
+                atualizarInterface();
+            }
+        }
+        carregarJogo();
+
+        function resetarJogo() {
+            if (confirm("Tem certeza que quer apagar tudo e começar do zero?")) {
+                localStorage.clear(); 
+                location.reload();    
+            }
+        }
+
+        // --- MOTORES ---
+        setInterval(function() {
+            if (autoClick > 0) {
+                pontos = pontos + (autoClick * multiplicador);
+                atualizarInterface();
+            }
+        }, 1000);
+
+        // Funções de Compra
+        function comprar() {
+            if (pontos >= preco) {
+                pontos = pontos - preco;
+                forca = Math.ceil(forca * 1.2);
+                preco = Math.round(preco ** 1.1);
+                atualizarInterface();
+            } else { alert("Sem grana!"); }
+        }
+
+        function comprarAuto() {
+            if (pontos >= precoAuto) {
+                pontos = pontos - precoAuto;
+                autoClick = autoClick + 1;
+                precoAuto = Math.round(precoAuto * 1.5);
+                atualizarInterface();
+            } else { alert("Sem grana pro Robô!"); }
+        }
+        
+        // --- FUNÇÃO DE CLIQUE (AGORA NO LUGAR CERTO) ---
+        function clicar(event) {
+            pontos = pontos + (forca * multiplicador);
+            totalClicks = totalClicks + 1; 
+            atualizarInterface();
+            
+            // --- CRIA O EFEITO VISUAL ---
+            criarNumeroFlutuante(event); 
+            
+            let somClone = barulho.cloneNode();
+            somClone.volume = volumeGeral;
+            somClone.play().catch(e => {});
+
+            if (!musicaIniciada) {
+                musicaFundo.play().catch(e => {}); 
+                musicaIniciada = true;
+            }
+        }
+        
+        // --- FUNÇÃO DO NÚMERO FLUTUANTE (AGORA NO LUGAR CERTO) ---
+        function criarNumeroFlutuante(event) {
+            let numero = document.createElement("span");
+            let valorReal = forca * multiplicador;
+            numero.innerText = "+" + valorReal;
+            
+            numero.classList.add("floating-number");
+            
+            // Posiciona onde o mouse clicou (com um pequeno desvio)
+            let x = event.clientX + (Math.random() * 20 - 10); 
+            let y = event.clientY + (Math.random() * 20 - 10);
+            
+            numero.style.left = x + "px";
+            numero.style.top = y + "px";
+            
+            document.body.appendChild(numero);
+            
+            // Remove o elemento depois de 1 segundo
+            setTimeout(() => {
+                numero.remove();
+            }, 1000);
+        }
+        
+    </script>
+
+</body>
+</html>
